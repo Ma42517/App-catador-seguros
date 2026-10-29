@@ -16,12 +16,25 @@ import { fetchWalletSummary } from '../../data/walletRepo';
 function giftMessage(lead, advisorName, url, code) {
   const firstName = String(lead?.name ?? '').trim().split(/\s+/)[0] || 'Hola';
   const from = advisorName ? ` Soy ${advisorName}.` : '';
+  // Quién pasó el contacto de esta persona, si se capturó (`referred_by_name`).
+  const friend = String(lead?.referredByName ?? '').trim();
   const access = code
     ? `\n\nÁbrela y crea tu cuenta con este código de activación: ${code}\n`
       + 'Es de un solo uso, sólo para ti.'
     : '\n\nÁbrela y crea tu cuenta para activarla; sólo tú podrás editarla.';
-  return `Hola ${firstName}.${from} Te regalo una tarjeta digital personal para que la hagas `
-    + `tuya —tu nombre, tu foto, tus datos—.\n\n${url}${access}`;
+  /*
+    Con referente, el regalo es de la otra persona y el asesor sólo lo hace
+    llegar. Decir "te regalo" en primera persona le quitaba el mérito a quien sí
+    lo regala y hacía sonar el mensaje como una oferta del asesor; así llega
+    cálido, de alguien que la persona conoce. Sin referente no hay a quién
+    atribuírselo y se queda el texto de siempre.
+  */
+  const intro = friend
+    ? `Tu amigo ${friend} te regaló una tarjeta digital personal y yo me encargo de `
+      + 'hacértela llegar, para que la hagas tuya —tu nombre, tu foto, tus datos—.'
+    : 'Te regalo una tarjeta digital personal para que la hagas tuya '
+      + '—tu nombre, tu foto, tus datos—.';
+  return `Hola ${firstName}.${from} ${intro}\n\n${url}${access}`;
 }
 
 /**
