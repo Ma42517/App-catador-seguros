@@ -1517,7 +1517,7 @@ function ConsolidatedWelcomeStep({ name, onContinue }) {
   }, [showBenefits]);
 
   return (
-    <div className="flex w-full flex-col items-center px-6 text-center">
+    <div className="flex w-full flex-col items-center px-6 pb-24 text-center">
       <p className="sr-only">
         {`${CONSOLIDATED_MAIN_TEXT(name)} ${CONSOLIDATED_SUBTEXT}`}
       </p>
@@ -2481,7 +2481,7 @@ export default function FirstLoginIntro({
 
   return (
     <div
-      className={`fixed inset-0 z-[95] flex min-h-screen w-full items-center justify-center
+      className={`fixed inset-0 z-[95] flex w-full justify-center overflow-y-auto
                   transition-opacity duration-700
                   ${theme.bgStyle ? '' : theme.bg} ${closing ? 'opacity-0' : 'opacity-100'}`}
       style={{
@@ -2515,6 +2515,7 @@ export default function FirstLoginIntro({
       </div>
 
       <TypewriterSpeedContext.Provider value={fastTyping ? 2 : 1}>
+      <div className="m-auto w-full">
         {/*
           Rama Consolidado — "Alfombra Roja": un solo paso informativo
           (ConsolidatedWelcomeStep) que fusiona saludo + empowerment +
@@ -2591,6 +2592,7 @@ export default function FirstLoginIntro({
             {step === 6 && <StartStep onStart={handleStart} themeValue={themeValue} />}
           </>
         )}
+      </div>
       </TypewriterSpeedContext.Provider>
     </div>
   );
