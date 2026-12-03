@@ -153,9 +153,11 @@ export default function DigitalCardScreen({ isOpen, onClose, onEdit }) {
       </div>
 
       {/*
-        El acceso a editar sólo aparece si la tarjeta está vacía: con datos, esta
-        pantalla es para mostrar, y editar vive en Mi Perfil. Sin este atajo, una
-        tarjeta recién creada sería un callejón sin salida.
+        El acceso a editar aparece siempre: con la tarjeta vacía dice
+        "Completar mi tarjeta" y con datos "Editar mi tarjeta". Antes sólo
+        aparecía si la tarjeta estaba vacía, así que una vez guardada la
+        primera vez ya no había forma de volver al editor: "Mi Perfil" no
+        tiene ningún botón para editarla y esta era la única entrada.
       */}
       <LeadCaptureModal
         isOpen={isCapturing}
@@ -166,18 +168,16 @@ export default function DigitalCardScreen({ isOpen, onClose, onEdit }) {
 
       <Toast message={toast} onDone={clearToast} />
 
-      {isEmpty && (
-        <button
-          type="button"
-          onClick={onEdit}
-          className="absolute inset-x-6 bottom-24 z-30 flex items-center justify-center gap-2
-                     rounded-xl bg-white/95 px-4 py-3.5 text-sm font-semibold text-zinc-900
-                     shadow-xl backdrop-blur transition-transform active:scale-[0.98]"
-        >
-          <Pencil size={15} />
-          Completar mi tarjeta
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={onEdit}
+        className="absolute inset-x-6 bottom-24 z-30 flex items-center justify-center gap-2
+                   rounded-xl bg-white/95 px-4 py-3.5 text-sm font-semibold text-zinc-900
+                   shadow-xl backdrop-blur transition-transform active:scale-[0.98]"
+      >
+        <Pencil size={15} />
+        {isEmpty ? 'Completar mi tarjeta' : 'Editar mi tarjeta'}
+      </button>
     </div>
   );
 }
