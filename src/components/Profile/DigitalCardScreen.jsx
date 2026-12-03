@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Loader2, Pencil } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import DigitalCardPreview from './DigitalCardPreview';
 import LeadCaptureModal from './LeadCaptureModal';
 import Toast from '../Layout/Toast';
@@ -104,18 +104,6 @@ export default function DigitalCardScreen({ isOpen, onClose, onEdit }) {
 
   if (!isOpen) return null;
 
-  /*
-    "Vacía" se mide por los campos que la persona tiene que llenar, no por el
-    nombre: ese se deduce del correo cuando falta, así que nunca está vacío y el
-    atajo para completarla no llegaría a aparecer nunca.
-
-    `bio` quedó fuera de la cuenta al retirarse el bloque "About Me": ya no se
-    puede escribir desde el editor, así que un texto viejo guardado en la base
-    daría la tarjeta por completa sin que se vea nada en pantalla.
-  */
-  const isEmpty = card
-    && !card.title && !card.avatarUrl && !card.company;
-
   return (
     <div
       role="dialog"
@@ -147,17 +135,16 @@ export default function DigitalCardScreen({ isOpen, onClose, onEdit }) {
               variant="fill"
               onAddContact={() => setCapturing(true)}
               onExit={onClose}
+              onEdit={onEdit}
             />
           )}
         </div>
       </div>
 
       {/*
-        El acceso a editar aparece siempre: con la tarjeta vacía dice
-        "Completar mi tarjeta" y con datos "Editar mi tarjeta". Antes sólo
-        aparecía si la tarjeta estaba vacía, así que una vez guardada la
-        primera vez ya no había forma de volver al editor: "Mi Perfil" no
-        tiene ningún botón para editarla y esta era la única entrada.
+        La edición vive en la barra inferior de la tarjeta (icono de lápiz con
+        etiqueta "Editar"), no en un botón flotante: el flotante tapaba los
+        botones circulares de contacto y rompía la vista para compartir.
       */}
       <LeadCaptureModal
         isOpen={isCapturing}
@@ -167,17 +154,6 @@ export default function DigitalCardScreen({ isOpen, onClose, onEdit }) {
       />
 
       <Toast message={toast} onDone={clearToast} />
-
-      <button
-        type="button"
-        onClick={onEdit}
-        className="absolute inset-x-6 bottom-24 z-30 flex items-center justify-center gap-2
-                   rounded-xl bg-white/95 px-4 py-3.5 text-sm font-semibold text-zinc-900
-                   shadow-xl backdrop-blur transition-transform active:scale-[0.98]"
-      >
-        <Pencil size={15} />
-        {isEmpty ? 'Completar mi tarjeta' : 'Editar mi tarjeta'}
-      </button>
     </div>
   );
 }

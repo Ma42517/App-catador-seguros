@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import {
   Phone, Mail, MessageSquare, QrCode, Share2, UserPlus, RotateCcw, ChevronLeft,
-  Camera, Plus, Minus,
+  Camera, Plus, Minus, Pencil,
 } from 'lucide-react';
 import { tapFeedback } from '../../lib/haptics';
 import { focusStyle, serializeFocus } from '../../data/cardPhoto';
@@ -83,6 +83,34 @@ function SocialButton({ label, href, glow = false, children }) {
 }
 
 /**
+ * Acción de la barra inferior: icono arriba y etiqueta corta abajo.
+ *
+ * El formato vertical cabe en celulares angostos sin empujar el botón principal:
+ * tres acciones en 10 px de etiqueta ocupan menos ancho que tres iconos con
+ * texto al lado, y `whitespace-nowrap` impide que la etiqueta se parta.
+ */
+function BarAction({ label, onClick, disabled = false, ariaLabel, children }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={ariaLabel || label}
+      className="flex flex-col items-center gap-0.5 rounded-lg px-1.5 py-1 text-white/80
+                 transition-colors hover:bg-white/10 hover:text-white
+                 active:scale-95 disabled:cursor-default disabled:text-white/30
+                 disabled:hover:bg-transparent focus-visible:outline-none
+                 focus-visible:ring-2 focus-visible:ring-white/60"
+    >
+      {children}
+      <span className="whitespace-nowrap text-[10px] font-medium leading-none">
+        {label}
+      </span>
+    </button>
+  );
+}
+
+/**
  * Tarjeta digital de dos caras.
  *
  * El frente está pensado para convencer a un desconocido; el reverso, para
@@ -101,7 +129,7 @@ function SocialButton({ label, href, glow = false, children }) {
  * extremo tiñe la tarjeta con los colores del retrato.
  */
 export default function DigitalCardPreview({
-  card, variant = 'frame', onAddContact, onExit,
+  card, variant = 'frame', onAddContact, onExit, onEdit,
   editable = false, onChange = () => {}, onPickPhoto,
 }) {
   const {
@@ -779,13 +807,19 @@ export default function DigitalCardPreview({
             dejarla sólida cortaría en seco la luz de color justo en el borde
             inferior, que es donde el efecto ambiental se ve mejor.
 
-            `shrink-0` es lo que garantiza que "Add to Contact" nunca se recorte:
+            `shrink-0` es lo que garantiza que "Guardar contacto" nunca se recorte:
             es la acción por la que existe la tarjeta, y en una pantalla baja el
-            contenedor flex la habría comprimido antes que nada.
+            contenedor flex la habría comprimido antes que nada. Las acciones de
+            la izquierda van en vertical (icono arriba, etiqueta de 10 px abajo)
+            para que quepan en celulares angostos sin empujar el botón principal.
+
+            "Editar" sólo se dibuja cuando llega `onEdit`, es decir, cuando el
+            usuario con sesión iniciada ve su propia tarjeta. En la vista
+            pública —quien escanea el QR— no llega y el botón no existe.
           */}
           <div
             className={`relative z-20 flex w-full shrink-0 items-center justify-between
-                        border-t border-white/10 bg-black/40 px-4 py-3 backdrop-blur-md
+                        border-t border-white/10 bg-black/40 px-3 py-2.5 backdrop-blur-md
                         ${isFill ? 'pb-safe' : 'rounded-b-[2rem]'}`}
           >
             <span className="flex items-center gap-1">
@@ -794,17 +828,13 @@ export default function DigitalCardPreview({
                 el contacto en persona, sin dictar un número ni pedirle al
                 prospecto que escriba nada.
               */}
-              <button
-                type="button"
+              <BarAction
+                label="QR"
+                ariaLabel="Mostrar mi código QR a pantalla completa"
                 onClick={() => { tapFeedback(); setQrOpen(true); }}
-                aria-label="Mostrar mi código QR a pantalla completa"
-                className="grid h-9 w-9 place-items-center rounded-full text-white/80
-                           transition-colors hover:bg-white/10 hover:text-white
-                           active:scale-90 focus-visible:outline-none
-                           focus-visible:ring-2 focus-visible:ring-white/60"
               >
-                <QrCode size={20} />
-              </button>
+                <QrCode size={19} />
+              </BarAction>
 
               {/*
                 Compartir el enlace público. Deja de ser un adorno porque sin él
@@ -815,19 +845,24 @@ export default function DigitalCardPreview({
                 del editor sin guardar— queda apagado, en vez de compartir una
                 dirección que daría error al abrirse.
               */}
-              <button
-                type="button"
-                onClick={() => { tapFeedback(); setShareOpen(true); }}
+              <BarAction
+                label="Compartir"
+                ariaLabel="Compartir el enlace de mi tarjeta"
                 disabled={!card.id}
-                aria-label="Compartir el enlace de mi tarjeta"
-                className="grid h-9 w-9 place-items-center rounded-full text-white/80
-                           transition-colors hover:bg-white/10 hover:text-white
-                           active:scale-90 disabled:cursor-default disabled:text-white/30
-                           disabled:hover:bg-transparent focus-visible:outline-none
-                           focus-visible:ring-2 focus-visible:ring-white/60"
+                onClick={() => { tapFeedback(); setShareOpen(true); }}
               >
-                <Share2 size={19} />
-              </button>
+                <Share2 size={18} />
+              </BarAction>
+
+              {onEdit && (
+                <BarAction
+                  label="Editar"
+                  ariaLabel="Editar mi tarjeta"
+                  onClick={() => { tapFeedback(); onEdit(); }}
+                >
+                  <Pencil size={18} />
+                </BarAction>
+              )}
             </span>
 
             {/*
@@ -839,20 +874,23 @@ export default function DigitalCardPreview({
               <button
                 type="button"
                 onClick={() => { tapFeedback(); onAddContact(); }}
-                className="flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs
-                           font-semibold text-black transition-transform will-change-transform
+                className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white
+                           px-3.5 py-2 text-xs font-semibold text-black
+                           transition-transform will-change-transform
                            active:scale-90 hover:shadow-[0_0_15px_rgba(255,255,255,0.4)]"
               >
-                <UserPlus size={14} />
-                Add to Contact
+                <UserPlus size={14} className="shrink-0" />
+                <span className="hidden min-[380px]:inline">Guardar contacto</span>
+                <span className="min-[380px]:hidden">Guardar</span>
               </button>
             ) : (
               <span
-                className="flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs
-                           font-semibold text-black"
+                className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white
+                           px-3.5 py-2 text-xs font-semibold text-black"
               >
-                <UserPlus size={14} />
-                Add to Contact
+                <UserPlus size={14} className="shrink-0" />
+                <span className="hidden min-[380px]:inline">Guardar contacto</span>
+                <span className="min-[380px]:hidden">Guardar</span>
               </span>
             )}
           </div>
